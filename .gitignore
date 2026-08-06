@@ -1,0 +1,26 @@
+# Data & artefak eksperimen (tidak di-commit; lihat README untuk cara memperolehnya)
+data/
+runs/
+*.pt
+*.onnx
+*.tflite
+*.keras
+*.pkl
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Notebook
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/

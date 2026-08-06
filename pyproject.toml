@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiling-sampah"
+version = "0.1.0"
+description = "Strategi selective tiling berbasis gate classifier untuk deteksi objek berukuran kecil pada citra drone di edge device (studi kasus deteksi sampah, dataset UAVVaste)"
+readme = "README.md"
+requires-python = ">=3.10"
+
+# Dependency di-pin mengikuti versi yang dipakai saat eksperimen tugas akhir
+# (lihat catatan reproduksi di README). Ultralytics sengaja dikunci karena
+# API metrik per-ukuran objek sensitif terhadap versi.
+dependencies = [
+    "ultralytics==8.3.40",
+    "sahi",
+    "pycocotools",
+    "torch",
+    "torchvision",
+    "opencv-python",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scikit-learn",
+    "Pillow",
+]
+
+# Dependency khusus jalur ekspor ke edge device (ONNX -> TFLite/LiteRT).
+# Dipisah karena tidak dibutuhkan untuk melatih maupun mengevaluasi model.
+[project.optional-dependencies]
+edge = [
+    "onnx",
+    "onnxruntime",
+    "onnxscript",
+    "onnx2tf",
+    "tensorflow",
+    "ai-edge-litert",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
