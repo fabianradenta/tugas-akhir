@@ -1,4 +1,5 @@
-# Data & artefak eksperimen (tidak di-commit; lihat README untuk cara memperolehnya)
+# Data dan artefak eksperimen. Bobot final dikecualikan di bawah karena
+# Lampiran A laporan menjanjikannya tersedia di repositori ini.
 data/
 runs/
 *.pt
@@ -7,6 +8,8 @@ runs/
 *.keras
 *.pkl
 *.zip
+!weights/*.onnx
+!weights/*.tflite
 
 # Python
 __pycache__/

@@ -9,32 +9,42 @@ description = "Strategi selective tiling berbasis gate classifier untuk deteksi 
 readme = "README.md"
 requires-python = ">=3.10"
 
-# Dependency di-pin mengikuti versi yang dipakai saat eksperimen tugas akhir
-# (lihat catatan reproduksi di README). Ultralytics sengaja dikunci karena
-# API metrik per-ukuran objek sensitif terhadap versi.
+# Dependensi dasar sengaja dijaga tetap ringan, hanya yang dibutuhkan pipeline
+# dan pembacaan citra, supaya paket ini bisa dipasang di Raspberry Pi tanpa
+# menyeret PyTorch maupun Ultralytics.
 dependencies = [
+    "numpy",
+    "opencv-python",
+]
+
+[project.optional-dependencies]
+# Pelatihan dan evaluasi, dijalankan di mesin ber-GPU. Ultralytics dikunci
+# karena API metrik AP per-ukuran objek sensitif terhadap versi.
+train = [
     "ultralytics==8.3.40",
     "sahi",
     "pycocotools",
     "torch",
     "torchvision",
-    "opencv-python",
-    "numpy",
+    "Pillow",
     "pandas",
     "matplotlib",
     "scikit-learn",
-    "Pillow",
 ]
 
-# Dependency khusus jalur ekspor ke edge device (ONNX -> TFLite/LiteRT).
-# Dipisah karena tidak dibutuhkan untuk melatih maupun mengevaluasi model.
-[project.optional-dependencies]
+# Konversi model ke format edge, dijalankan sekali setelah pelatihan.
 edge = [
     "onnx",
     "onnxruntime",
     "onnxscript",
     "onnx2tf",
     "tensorflow",
+    "ai-edge-litert",
+]
+
+# Menjalankan model hasil ekspor di edge device. Cukup ini saja di Raspberry Pi.
+pi = [
+    "onnxruntime",
     "ai-edge-litert",
 ]
 

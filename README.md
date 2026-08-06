@@ -21,9 +21,11 @@ src/selective_tiling/
   pipeline.py          Pipeline utama: tile -> gate -> detector -> NMS
   evaluate.py          Evaluasi COCO AP dan sweep threshold
   export_edge.py       Ekspor model untuk edge device
+  edge_runtime.py      Menjalankan model hasil ekspor di edge device
 
 scripts/               Entry-point CLI
 notebooks/             Notebook Google Colab
+weights/               Bobot model hasil pelatihan
 ```
 
 `pipeline.py` menerima gate dan detektor sebagai fungsi yang di-*inject*, sehingga alur yang sama dapat digunakan untuk model PyTorch maupun model yang sudah diekspor ke ONNX dan LiteRT.
@@ -32,18 +34,13 @@ Proses pemotongan citra menggunakan geometri yang sama dengan SAHI agar posisi d
 
 ## Instalasi
 
-Dibutuhkan Python >= 3.10.
-
-Untuk pelatihan dan evaluasi:
-
-```bash
-pip install -e .
-```
-
-Untuk kebutuhan ekspor dan *deployment* ke *edge device*:
+Dibutuhkan Python >= 3.10. Dependensi dipisah menurut kebutuhan, karena
+Raspberry Pi tidak perlu memasang PyTorch maupun Ultralytics.
 
 ```bash
-pip install -e ".[edge]"
+pip install -e ".[train]"    # pelatihan dan evaluasi, mesin ber-GPU
+pip install -e ".[edge]"     # konversi model ke ONNX dan LiteRT
+pip install -e ".[pi]"       # menjalankan model di Raspberry Pi
 ```
 
 Mode *editable* digunakan agar `import selective_tiling` dapat digunakan dari berbagai lokasi.
@@ -134,3 +131,29 @@ Notebook tersebut meng-*import* `selective_tiling` dan menggunakan fungsi yang s
 Konfigurasi akhir menjalankan YOLO11n menggunakan ONNX Runtime dan gate classifier menggunakan LiteRT. Keduanya menggunakan floating-point 32-bit (FP32).
 
 Jalur kuantisasi INT8 tetap tersedia di `export_edge.py` sebagai bagian dari percobaan. Namun, hasil INT8 tidak digunakan pada konfigurasi akhir karena kuantisasi menyebabkan penurunan *confidence score* detektor.
+
+Menjalankan di Raspberry Pi, tanpa perlu PyTorch maupun Ultralytics:
+
+```bash
+pip install -e ".[pi]"
+
+python scripts/run_edge.py \
+    --images val_all \
+    --detector weights/detector_1024.onnx \
+    --gate weights/gate_1024.tflite \
+    --tau 0.4
+```
+
+Tiap citra diproses dua kali, sekali tanpa penyaringan dan sekali dengan gate, sehingga penghematan waktunya terukur pada perangkat yang sama. Hasil per citra ditulis bertahap agar proses yang terputus tidak kehilangan seluruh hasil.
+
+## Bobot Model
+
+Folder `weights/` memuat bobot yang dipakai pada konfigurasi akhir untuk ukuran *tile* 1024:
+
+```text
+detector_1024.onnx         YOLO11n, ONNX Runtime FP32 (10 MB)
+gate_1024.tflite           MobileNetV2, LiteRT FP32 (8,4 MB)
+detector_1024_int8.tflite  Varian INT8 yang tidak dipakai (2,9 MB)
+```
+
+Varian INT8 disertakan hanya sebagai dokumentasi percobaan kuantisasi yang dilaporkan pada Bab IV. Bobot untuk ukuran *tile* 512 dan 2048, serta *checkpoint* PyTorch (`.pt`), tidak disertakan karena ukurannya dan dapat dihasilkan ulang melalui `scripts/train_detector.py` dan `scripts/export_edge.py`.
