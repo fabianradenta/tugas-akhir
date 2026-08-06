@@ -54,7 +54,8 @@ def evaluate_predictions(predictions: list[dict], gt_coco: Path) -> dict[str, fl
     finally:
         Path(pred_path).unlink(missing_ok=True)
 
-    return {name: round(evaluation.stats[i], 3) for name, i in COCO_STATS.items()}
+    # float() supaya nilainya tidak terbawa sebagai np.float64 ke CSV dan cetakan.
+    return {name: round(float(evaluation.stats[i]), 3) for name, i in COCO_STATS.items()}
 
 
 def predictions_at_tau(
@@ -151,6 +152,17 @@ def pick_operating_point(rows: list[dict], tolerance: float = 0.005) -> dict:
         raise ValueError("Tidak ada baris hasil untuk dipilih.")
 
     puncak = max(row["AP-small"] for row in rows)
+
+    # pycocotools mengembalikan -1 bila tidak ada objek kecil pada data acuan.
+    # Tanpa penjagaan ini seluruh baris tampak setara dan titik operasi terpilih
+    # akan terlihat meyakinkan padahal tidak bermakna.
+    if puncak < 0:
+        raise ValueError(
+            "AP-small bernilai -1 pada seluruh nilai tau, artinya data acuan tidak "
+            "memuat objek berukuran kecil menurut kriteria COCO. Titik operasi tidak "
+            "dapat dipilih. Periksa apakah data validasi yang dipakai sudah benar."
+        )
+
     layak = [row for row in rows if row["AP-small"] >= puncak - tolerance]
     return min(layak, key=lambda row: row["tile_diproses_persen"])
 
